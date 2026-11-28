@@ -2,7 +2,8 @@
 // O back coloca no token: "sub" (e-mail) e "id" (id do usuário).
 // Obs.: aqui só LEMOS o token; quem confere se ele é válido é o back.
 
-const CHAVE_TOKEN = '@HelpTec:token';
+// Mesma chave usada pelo AuthContext e pelo utils/api.js
+const CHAVE_TOKEN = 'token';
 
 function lerPayload(token) {
   try {

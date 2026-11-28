@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getMessaging, getToken, isSupported } from 'firebase/messaging';
+import { comBase } from './utils/basePath';
 
 // Configuração lida do .env (as mesmas variáveis usadas por scripts/generate-firebase-sw.js).
 // Tira aspas e vírgula do fim, caso o .env tenha sido copiado do .env.example com elas.
@@ -40,7 +41,7 @@ export async function obterTokenNotificacao() {
     if (Notification.permission === 'denied') return null;
 
     // Usa o service worker gerado em public/firebase-messaging-sw.js
-    const registro = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+    const registro = await navigator.serviceWorker.register(comBase('/firebase-messaging-sw.js'));
     const token = await getToken(getMessaging(app), {
       vapidKey: VAPID_KEY,
       serviceWorkerRegistration: registro,

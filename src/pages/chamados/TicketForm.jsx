@@ -223,22 +223,46 @@ export function TicketForm({ onSubmit }) {
     };
   }, []);
 
-  const salaNaLista = salasCadastradas.some((s) => mesmoTexto(s.nome, formData.sala));
-  const patrimonioNaLista = equipamentosCadastrados.some((e) =>
+  // Sala escolhida da lista (cadastrada no banco) e equipamentos que estão nela (idSala)
+  const salaSelecionada = salasCadastradas.find((s) => mesmoTexto(s.nome, formData.sala));
+  const salaNaLista = Boolean(salaSelecionada);
+  const equipamentosDaSala = salaSelecionada
+    ? equipamentosCadastrados.filter((e) => e.idSala === salaSelecionada.idSala)
+    : equipamentosCadastrados;
+
+  // Patrimônio digitado/escolhido que existe no banco (em qualquer sala)
+  const equipamentoEscolhido = equipamentosCadastrados.find((e) =>
     mesmoTexto(e.patrimonio, formData.cod_patrimonio),
   );
+  const patrimonioNaLista = Boolean(equipamentoEscolhido);
+  const salaDoEquipamento = equipamentoEscolhido?.idSala != null
+    ? salasCadastradas.find((s) => s.idSala === equipamentoEscolhido.idSala)
+    : null;
 
-  // Ao escolher um patrimônio da lista, já marca o tipo de equipamento (se for um dos tipos da grade)
+  // Equipamento cadastrado em outra sala: o chamado não pode ser enviado assim
+  const equipamentoForaDaSala = Boolean(
+    salaSelecionada &&
+      equipamentoEscolhido &&
+      equipamentoEscolhido.idSala != null &&
+      equipamentoEscolhido.idSala !== salaSelecionada.idSala,
+  );
+
+  // Ao escolher um patrimônio da lista: marca o tipo de equipamento (se for um dos tipos da grade)
+  // e, se a sala ainda estiver vazia, preenche com a sala onde o equipamento está cadastrado
   const handlePatrimonioChange = (valor) => {
     const equipamento = equipamentosCadastrados.find((e) => mesmoTexto(e.patrimonio, valor));
     const tipo = equipamento
       ? equipmentOptions.find((o) => mesmoTexto(o.name, equipamento.tipo) || mesmoTexto(o.id, equipamento.tipo))
+      : null;
+    const salaDele = equipamento?.idSala != null
+      ? salasCadastradas.find((s) => s.idSala === equipamento.idSala)
       : null;
     if (tipo) setSelectedEquipment(tipo.name);
     setFormData((atual) => ({
       ...atual,
       cod_patrimonio: valor,
       ...(tipo ? { equipamento: tipo.name } : {}),
+      ...(salaDele && !atual.sala.trim() ? { sala: salaDele.nome } : {}),
     }));
   };
 
@@ -248,6 +272,13 @@ export function TicketForm({ onSubmit }) {
     // Validação do tipo de equipamento
     if (!selectedEquipment) {
       alert('Por favor, selecione um tipo de equipamento.');
+      return;
+    }
+    if (equipamentoForaDaSala) {
+      alert(
+        `O patrimônio ${equipamentoEscolhido.patrimonio} está cadastrado na sala ` +
+          `${salaDoEquipamento?.nome ?? 'de outra sala'}. Corrija a sala ou o patrimônio.`,
+      );
       return;
     }
     onSubmit({ ...formData, solicitante_nome: nomeSolicitante });
@@ -397,7 +428,7 @@ export function TicketForm({ onSubmit }) {
                   placeholder="Escolha da lista ou digite"
                 />
                 <datalist id="lista-patrimonios">
-                  {equipamentosCadastrados.map((e) => (
+                  {equipamentosDaSala.map((e) => (
                     <option key={e.id} value={e.patrimonio}>
                       {[e.tipo, e.nome].filter(Boolean).join(' — ')}
                     </option>
@@ -406,6 +437,17 @@ export function TicketForm({ onSubmit }) {
                 {opcoesCarregadas && formData.cod_patrimonio.trim() && !patrimonioNaLista && (
                   <p className="mt-1 text-xs text-amber-600 dark:text-amber-400">
                     Patrimônio fora da lista: vai só como informação no chamado.
+                  </p>
+                )}
+                {equipamentoForaDaSala && (
+                  <p className="mt-1 text-xs text-red-600 dark:text-red-400">
+                    Este patrimônio está cadastrado na sala {salaDoEquipamento?.nome ?? 'outra sala'}, não em{' '}
+                    {salaSelecionada.nome}. Corrija a sala ou o patrimônio.
+                  </p>
+                )}
+                {opcoesCarregadas && salaSelecionada && equipamentosDaSala.length === 0 && (
+                  <p className="mt-1 text-xs text-gray-500 dark:text-gray-400">
+                    Nenhum equipamento cadastrado nesta sala: digite o patrimônio.
                   </p>
                 )}
               </div>
