@@ -1,6 +1,6 @@
 // src/App.jsx
 import React, { useState, useEffect, useContext } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, AuthContext } from './contexts/AuthContext';
 import { PrivateRoute } from './shared/components/PrivateRoute';
 
@@ -15,6 +15,7 @@ import SupportPage from './pages/suporte/SupportPage';
 import ManagerPage from './pages/gestor/ManagerPage';
 import { PERFIL, rotaDoPerfil } from './utils/perfis';
 import OAuth2Page from './OAuthRedirectPage';
+import { comBase } from './utils/basePath';
 
 // Leva a conta logada para a área do seu perfil (USER -> Meus Chamados, APROVADOR -> /aprovador ...)
 const IrParaMinhaArea = () => {
@@ -54,7 +55,7 @@ function temTokenSalvo() {
 }
 
 function estaVoltandoDoGoogle() {
-  return window.location.pathname === ROTA_RETORNO_GOOGLE;
+  return window.location.pathname === comBase(ROTA_RETORNO_GOOGLE);
 }
 
 function precisaPassarPeloGoogle() {
@@ -113,7 +114,7 @@ function App() {
 
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <Router basename={import.meta.env.VITE_APP_PUBLIC_URL || '/'}>
         <Routes>
           {/* Sem tela de login: /login vai direto para "Escolha uma conta" do Google,
               e o Google volta para /login/callback. /cadastro (antigo) também vai para o Google. */}
@@ -176,7 +177,7 @@ function App() {
             }
           />
         </Routes>
-      </BrowserRouter>
+      </Router>
     </AuthProvider>
   );
 }

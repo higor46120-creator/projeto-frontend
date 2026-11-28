@@ -21,7 +21,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { useTema } from '../../utils/useTema';
 import { AuthContext } from '../../contexts/AuthContext';
-import { ehGestor, rotaDoPerfil } from '../../utils/perfis';
+import { rotaDoPerfil } from '../../utils/perfis';
 
 // Candidatos só com e-mail institucional da FIEC (o back confere a mesma regra)
 const EMAIL_FIEC = /^[^\s@]+@fiec\.edu\.br$/i;
@@ -53,13 +53,13 @@ function avatarGradientFor(seed) {
 
 export default function CandidatePage() {
   const navigate = useNavigate();
-  // Todas as contas veem os candidatos; só o gestor cria e edita
+  // Os perfis são os usuários cadastrados (candidatoService): só leitura nesta página
   const { perfil } = useContext(AuthContext);
   // Mesmo tema (claro/escuro) das outras páginas, salvo no navegador
   const [tema, alternarTema] = useTema();
-  const podeEditar = ehGestor(perfil);
+  const podeEditar = false;
   
-  // Os candidatos vêm do back (GET /api/candidatos)
+  // Os perfis vêm do back (GET /api/v1/usuarios)
   const [candidates, setCandidates] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erroLista, setErroLista] = useState('');

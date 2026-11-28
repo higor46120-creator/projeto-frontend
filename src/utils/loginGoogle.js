@@ -12,6 +12,8 @@ const CHAVE_NONCE = '@HelpTec:google-nonce';
 // da mesma aba e some quando a aba é fechada. Aba ou janela nova = Google de novo.
 const MARCA_ABA_COM_LOGIN = '@HelpTec:aba-com-login';
 
+import { comBase } from './basePath';
+
 export const ROTA_RETORNO_GOOGLE = '/login/callback';
 
 function textoAleatorio() {
@@ -22,7 +24,7 @@ function textoAleatorio() {
 
 // Endereço para onde o Google volta (precisa estar cadastrado no Google Cloud Console)
 export function enderecoDeRetorno() {
-  return `${window.location.origin}${ROTA_RETORNO_GOOGLE}`;
+  return `${window.location.origin}${comBase(ROTA_RETORNO_GOOGLE)}`;
 }
 
 export function googleConfigurado() {
@@ -47,7 +49,9 @@ export function iniciarLoginGoogle() {
   });
   window.location.replace(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   */
-   window.location.replace("http://localhost:8080")
+  // Login pelo back (OAuth2): o back manda para o Google e depois volta para /oauth2/redirect
+  const back = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+  window.location.replace(`${back}/oauth2/authorization/google`);
 }
 
 function lerPayload(idToken) {

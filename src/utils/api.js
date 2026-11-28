@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { comBase } from './basePath';
 
 const api = axios.create({
   // Endereço do back-end. Defina VITE_API_URL no .env (ex.: http://localhost:8080)
@@ -59,9 +60,9 @@ api.interceptors.response.use(
             break;
           }
           console.warn('[API] Sessão expirada. Redirecionando...');
-          localStorage.removeItem('@HelpTec:token');
-          if (window.location.pathname !== '/login') {
-            window.location.href = '/login';
+          localStorage.removeItem('token');
+          if (window.location.pathname !== comBase('/login')) {
+            window.location.href = comBase('/login');
           }
           break;
         case 403:

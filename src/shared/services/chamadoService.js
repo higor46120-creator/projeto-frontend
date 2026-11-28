@@ -49,6 +49,18 @@ async function prepararChamado(dados) {
   const salaDoBanco = salas.find((s) => mesmoTexto(s.nome, salaTexto));
   const equipamentoDoBanco = equipamentos.find((e) => mesmoTexto(e.patrimonio, patrimonioTexto));
 
+  // O equipamento precisa estar na sala escolhida (o back confere de novo)
+  if (
+    salaDoBanco &&
+    equipamentoDoBanco &&
+    equipamentoDoBanco.idSala != null &&
+    equipamentoDoBanco.idSala !== salaDoBanco.idSala
+  ) {
+    throw erroParaUsuario(
+      `O patrimônio ${equipamentoDoBanco.patrimonio} não está cadastrado na sala ${salaDoBanco.nome}.`,
+    );
+  }
+
   const informados = [];
   if (salaTexto && !salaDoBanco) informados.push(`Sala informada: ${salaTexto}`);
   if (patrimonioTexto && !equipamentoDoBanco) informados.push(`Patrimônio informado: ${patrimonioTexto}`);

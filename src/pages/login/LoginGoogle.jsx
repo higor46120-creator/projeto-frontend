@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import { authService } from '../../shared/services/authService';
+import { comBase } from '../../utils/basePath';
 import {
   googleConfigurado,
   iniciarLoginGoogle,
@@ -61,10 +62,10 @@ export function RetornoDoGoogle() {
       .then((resposta) => {
         if (!resposta?.token) throw new Error('O back não devolveu o token.');
         limparLoginGoogle();
-        localStorage.setItem('@HelpTec:token', resposta.token);
+        localStorage.setItem('token', resposta.token);
         marcarAbaComLogin(); // os próximos F5 desta aba não voltam para o Google
         // Recarrega na raiz: com o token salvo, aparece a tela de abertura e depois a área da conta
-        window.location.replace('/');
+        window.location.replace(comBase('/'));
       })
       .catch((err) => {
         console.error('Erro no login com Google', err);
