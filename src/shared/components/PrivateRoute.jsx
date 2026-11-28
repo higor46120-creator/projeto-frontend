@@ -1,5 +1,5 @@
 import React, { useContext } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Navigate, useLocation } from 'react-router-dom';
 import { AuthContext } from '../../contexts/AuthContext';
 import { ehAdmin, rotaDoPerfil } from '../../utils/perfis';
 
@@ -11,6 +11,7 @@ import { ehAdmin, rotaDoPerfil } from '../../utils/perfis';
 export const PrivateRoute = ({ children, perfis }) => {
   const { isAuthenticated, perfil, carregandoUsuario, erroUsuario, recarregarUsuario, logout } =
     useContext(AuthContext);
+  const { pathname } = useLocation();
 
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
@@ -49,7 +50,22 @@ export const PrivateRoute = ({ children, perfis }) => {
   }
 
   if (perfis && !ehAdmin(perfil) && !perfis.includes(perfil)) {
-    return <Navigate to={rotaDoPerfil(perfil)} replace />;
+    const destino = rotaDoPerfil(perfil);
+    // Perfil sem área no front: redirecionar para a mesma página criaria um loop (tela em branco)
+    if (destino === pathname) {
+      return (
+        <div className="flex flex-col items-center justify-center gap-4 min-h-screen bg-[#0f0f14] text-gray-200 px-4 text-center">
+          <p className="text-sm">O perfil {perfil} não tem acesso a esta área.</p>
+          <button
+            onClick={logout}
+            className="px-4 py-2 rounded-lg bg-white/10 hover:bg-white/20 text-white text-sm font-semibold"
+          >
+            Sair
+          </button>
+        </div>
+      );
+    }
+    return <Navigate to={destino} replace />;
   }
 
   return children;

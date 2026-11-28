@@ -30,6 +30,7 @@ export function googleConfigurado() {
 }
 
 export function iniciarLoginGoogle() {
+  /*
   const state = textoAleatorio();
   const nonce = textoAleatorio();
   sessionStorage.setItem(CHAVE_STATE, state);
@@ -45,6 +46,8 @@ export function iniciarLoginGoogle() {
     nonce,
   });
   window.location.replace(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
+  */
+   window.location.replace("http://localhost:8080")
 }
 
 function lerPayload(idToken) {

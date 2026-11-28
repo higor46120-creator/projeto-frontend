@@ -6,7 +6,7 @@ export const AuthContext = createContext();
 
 function lerTokenSalvo() {
   try {
-    return localStorage.getItem('@HelpTec:token');
+    return localStorage.getItem('token');
   } catch {
     return null;
   }
@@ -56,7 +56,7 @@ export const AuthProvider = ({ children }) => {
   }, [token, tentativa]);
 
   const login = useCallback((newToken) => {
-    localStorage.setItem('@HelpTec:token', newToken);
+    localStorage.setItem('token', newToken);
     setCarregandoUsuario(true);
     setErroUsuario(false);
     setToken(newToken);
@@ -64,9 +64,9 @@ export const AuthProvider = ({ children }) => {
 
   const logout = useCallback(() => {
     // Avisa o back para parar de mandar push para este navegador (antes de apagar o token)
-    notificacaoService.remover(localStorage.getItem('@HelpTec:token'));
+    notificacaoService.remover(localStorage.getItem('token'));
     notificacoesRegistradasPara.current = null;
-    localStorage.removeItem('@HelpTec:token');
+    localStorage.removeItem('token');
     setToken(null);
     setUsuario(null);
     setCarregandoUsuario(false);

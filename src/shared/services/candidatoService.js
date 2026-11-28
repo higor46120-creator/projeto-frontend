@@ -6,26 +6,26 @@ import api from './api';
 // Qualquer conta lista; só GERENTE/ADMIN criam, editam e apagam (o back confere).
 export const candidatoService = {
   async listar(filtro = {}, pageRequest = { page: 0, size: 500 }) {
-    const pagina = await api.get('/api/candidatos', {
+    const pagina = await api.get('/api/v1/candidatos', {
       params: { ...filtro, ...pageRequest },
     });
     return pagina?.itens || [];
   },
 
   async buscarPorId(id) {
-    return await api.get(`/api/candidatos/${id}`);
+    return await api.get(`/api/v1/candidatos/${id}`);
   },
 
   async criar(candidato) {
-    return await api.post('/api/candidatos', paraApi(candidato));
+    return await api.post('/api/v1/candidatos', paraApi(candidato));
   },
 
   async atualizar(id, candidato) {
-    return await api.put(`/api/candidatos/${id}`, paraApi(candidato));
+    return await api.put(`/api/v1/candidatos/${id}`, paraApi(candidato));
   },
 
   async deletar(id) {
-    return await api.delete(`/api/candidatos/${id}`);
+    return await api.delete(`/api/v1/candidatos/${id}`);
   },
 };
 

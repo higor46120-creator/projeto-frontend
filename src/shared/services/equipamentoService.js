@@ -8,7 +8,7 @@ async function obterIdSala(nome) {
   const nomeLimpo = String(nome ?? '').trim();
   if (!nomeLimpo) return null;
 
-  const resposta = await api.get('/api/salas', {
+  const resposta = await api.get('/api/v1/salas', {
     params: { nome: nomeLimpo, page: 0, size: 100 },
   });
   const existente = (resposta.itens || []).find(
@@ -16,7 +16,7 @@ async function obterIdSala(nome) {
   );
   if (existente) return existente.idSala;
 
-  const criada = await api.post('/api/salas', { nome: nomeLimpo });
+  const criada = await api.post('/api/v1/salas', { nome: nomeLimpo });
   return criada.idSala;
 }
 
@@ -31,7 +31,7 @@ async function anexarNomeDaSala(pagina) {
   const itens = pagina?.itens || [];
   if (!itens.some((i) => i.idSala != null)) return pagina;
 
-  const salas = await api.get('/api/salas', { params: { page: 0, size: 1000 } });
+  const salas = await api.get('/api/v1/salas', { params: { page: 0, size: 1000 } });
   const nomePorId = new Map((salas.itens || []).map((s) => [s.idSala, s.nome]));
   return {
     ...pagina,
@@ -41,30 +41,30 @@ async function anexarNomeDaSala(pagina) {
 
 export const equipamentoService = {
   async buscar(filtro = {}, pageRequest = {}) {
-    const pagina = await api.get('/api/equipamentos', {
+    const pagina = await api.get('/api/v1/equipamentos', {
       params: { ...filtro, ...pageRequest },
     });
     return await anexarNomeDaSala(pagina);
   },
 
   async criar(dadosEquipamento) {
-    return await api.post('/api/equipamentos', await prepararCorpo(dadosEquipamento));
+    return await api.post('/api/v1/equipamentos', await prepararCorpo(dadosEquipamento));
   },
 
   async buscarPorId(idEquipamento) {
-    const equipamento = await api.get(`/api/equipamentos/${idEquipamento}`);
+    const equipamento = await api.get(`/api/v1/equipamentos/${idEquipamento}`);
     const { itens } = await anexarNomeDaSala({ itens: [equipamento] });
     return itens[0];
   },
 
   async atualizar(idEquipamento, dadosEquipamento) {
     return await api.put(
-      `/api/equipamentos/${idEquipamento}`,
+      `/api/v1/equipamentos/${idEquipamento}`,
       await prepararCorpo(dadosEquipamento)
     );
   },
 
   async deletar(idEquipamento) {
-    return await api.delete(`/api/equipamentos/${idEquipamento}`);
+    return await api.delete(`/api/v1/equipamentos/${idEquipamento}`);
   },
 };

@@ -1,7 +1,7 @@
 import api from './api';
 import { obterTokenNotificacao } from '../../firebase';
 
-// Liga o navegador às notificações push do back (rotas /usuarios/me/fcm-token).
+// Liga o navegador às notificações push do back (rotas /api/v1/usuarios/me/fcm-token).
 export const notificacaoService = {
   // Depois do login: pega o token do Firebase e manda para o back.
   // Não lança erro: sem permissão ou sem Firebase configurado, o app segue normal.
@@ -9,7 +9,7 @@ export const notificacaoService = {
     const fcmToken = await obterTokenNotificacao();
     if (!fcmToken) return false;
     try {
-      await api.put('/usuarios/me/fcm-token', { fcmToken });
+      await api.put('/api/v1/usuarios/me/fcm-token', { fcmToken });
       return true;
     } catch (err) {
       console.warn('[Notificações] Não foi possível salvar o token no back', err);
@@ -22,7 +22,7 @@ export const notificacaoService = {
   async remover(tokenJwt) {
     if (!tokenJwt) return;
     try {
-      await api.delete('/usuarios/me/fcm-token', {
+      await api.delete('/api/v1/usuarios/me/fcm-token', {
         headers: { Authorization: `Bearer ${tokenJwt}` },
       });
     } catch {

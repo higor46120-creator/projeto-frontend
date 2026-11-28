@@ -7,6 +7,8 @@ export const PERFIL = {
   SUPORTE: 'SUPORTE',
   GESTOR: 'GERENTE',
   ADMIN: 'ADMIN',
+  // Acima do ADMIN (único que importa usuários por CSV); no front vale como ADMIN
+  SUPER_ADMIN: 'SUPER_ADMIN',
 };
 
 // Página inicial de cada perfil. ADMIN usa a área do gestor.
@@ -16,6 +18,7 @@ const AREA_POR_PERFIL = {
   [PERFIL.SUPORTE]: '/suporte',
   [PERFIL.GESTOR]: '/gestor',
   [PERFIL.ADMIN]: '/gestor',
+  [PERFIL.SUPER_ADMIN]: '/gestor',
 };
 
 export function rotaDoPerfil(perfil) {
@@ -23,11 +26,11 @@ export function rotaDoPerfil(perfil) {
 }
 
 export function ehGestor(perfil) {
-  return perfil === PERFIL.GESTOR || perfil === PERFIL.ADMIN;
+  return perfil === PERFIL.GESTOR || ehAdmin(perfil);
 }
 
 export function ehAdmin(perfil) {
-  return perfil === PERFIL.ADMIN;
+  return perfil === PERFIL.ADMIN || perfil === PERFIL.SUPER_ADMIN;
 }
 
 // Todas as áreas do sistema: o ADMIN pode abrir qualquer uma (menu "Admin" no topo)

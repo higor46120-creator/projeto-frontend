@@ -18,12 +18,12 @@ export function mesmoTexto(a, b) {
 
 // Salas e equipamentos já cadastrados (só leitura: daqui nada é criado no banco)
 async function listarSalas() {
-  const resposta = await api.get('/api/salas', { params: { page: 0, size: 1000 } });
+  const resposta = await api.get('/api/v1/salas', { params: { page: 0, size: 1000 } });
   return resposta?.itens || [];
 }
 
 async function listarEquipamentos() {
-  const resposta = await api.get('/api/equipamentos', { params: { page: 0, size: 1000 } });
+  const resposta = await api.get('/api/v1/equipamentos', { params: { page: 0, size: 1000 } });
   return resposta?.itens || [];
 }
 
@@ -73,9 +73,9 @@ async function anexarDetalhes(pagina) {
   if (itens.length === 0) return pagina;
 
   const [salas, equipamentos, usuarios] = await Promise.allSettled([
-    api.get('/api/salas', { params: { page: 0, size: 1000 } }),
-    api.get('/api/equipamentos', { params: { page: 0, size: 1000 } }),
-    api.get('/usuarios'),
+    api.get('/api/v1/salas', { params: { page: 0, size: 1000 } }),
+    api.get('/api/v1/equipamentos', { params: { page: 0, size: 1000 } }),
+    api.get('/api/v1/usuarios'),
   ]);
   [salas, equipamentos, usuarios].forEach((r) => {
     if (r.status === 'rejected') console.error('Não foi possível carregar um detalhe dos chamados', r.reason);
@@ -103,7 +103,7 @@ async function anexarDetalhes(pagina) {
 
 export const chamadoService = {
   async buscar(filtro = {}, pageRequest = {}) {
-    const pagina = await api.get('/api/chamados', {
+    const pagina = await api.get('/api/v1/chamados', {
       params: { ...filtro, ...pageRequest },
     });
     return await anexarDetalhes(pagina);
@@ -120,52 +120,52 @@ export const chamadoService = {
   },
 
   async criar(dadosChamado) {
-    return await api.post('/api/chamados', await prepararChamado(dadosChamado));
+    return await api.post('/api/v1/chamados', await prepararChamado(dadosChamado));
   },
 
   async buscarPorId(idChamado) {
-    const chamado = await api.get(`/api/chamados/${idChamado}`);
+    const chamado = await api.get(`/api/v1/chamados/${idChamado}`);
     const { itens } = await anexarDetalhes({ itens: [chamado] });
     return itens[0];
   },
 
   async deletar(idChamado) {
-    return await api.delete(`/api/chamados/${idChamado}`);
+    return await api.delete(`/api/v1/chamados/${idChamado}`);
   },
 
   // Suporte logado assume o chamado aprovado (o back usa quem está logado)
   async iniciarAtendimento(idChamado) {
-    return await api.patch(`/api/chamados/${idChamado}/iniciar`);
+    return await api.patch(`/api/v1/chamados/${idChamado}/iniciar`);
   },
 
   async triar(idChamado, idSuporte) {
-    return await api.patch(`/api/chamados/${idChamado}/triagem`, { idSuporte });
+    return await api.patch(`/api/v1/chamados/${idChamado}/triagem`, { idSuporte });
   },
 
   async resolver(idChamado, resolucaoTexto) {
     // O endpoint espera uma string pura no corpo
-    return await api.patch(`/api/chamados/${idChamado}/resolver`, resolucaoTexto, {
+    return await api.patch(`/api/v1/chamados/${idChamado}/resolver`, resolucaoTexto, {
       headers: { 'Content-Type': 'application/json' },
     });
   },
 
   async aprovar(idChamado) {
-    return await api.patch(`/api/chamados/${idChamado}/aprovar`);
+    return await api.patch(`/api/v1/chamados/${idChamado}/aprovar`);
   },
 
   async reprovar(idChamado) {
-    return await api.patch(`/api/chamados/${idChamado}/reprovar`);
+    return await api.patch(`/api/v1/chamados/${idChamado}/reprovar`);
   },
 
   // Anexos
   async listarAnexos(idChamado) {
-    return await api.get(`/api/chamados/${idChamado}/anexos`);
+    return await api.get(`/api/v1/chamados/${idChamado}/anexos`);
   },
 
   async uploadAnexo(idChamado, arquivoFile) {
     const formData = new FormData();
     formData.append('file', arquivoFile);
-    return await api.post(`/api/chamados/${idChamado}/anexos`, formData, {
+    return await api.post(`/api/v1/chamados/${idChamado}/anexos`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
@@ -173,19 +173,19 @@ export const chamadoService = {
   async uploadAnexoComThumbnail(idChamado, arquivoFile) {
     const formData = new FormData();
     formData.append('file', arquivoFile);
-    return await api.post(`/api/chamados/${idChamado}/anexos/thumbnail`, formData, {
+    return await api.post(`/api/v1/chamados/${idChamado}/anexos/thumbnail`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },
 
   async deletarAnexo(idAnexo) {
-    return await api.delete(`/api/chamados/anexos/${idAnexo}`);
+    return await api.delete(`/api/v1/chamados/anexos/${idAnexo}`);
   },
 
   async criarViaCsv(arquivoCsv) {
     const formData = new FormData();
     formData.append('file', arquivoCsv);
-    return await api.post('/api/chamados/csv', formData, {
+    return await api.post('/api/v1/chamados/csv', formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
     });
   },

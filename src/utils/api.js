@@ -19,7 +19,7 @@ if (import.meta.env.DEV) {
 // ==========================================
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem('@HelpTec:token');
+    const token = localStorage.getItem('token');
 
     // Verifica se é uma rota pública de autenticação
     const isPublicAuthRoute = config.url?.includes('/api/v1/auth/');

@@ -35,13 +35,11 @@ export function IrParaGoogle() {
   const { isAuthenticated } = useContext(AuthContext);
 
   useEffect(() => {
-    if (!isAuthenticated && googleConfigurado()) iniciarLoginGoogle();
+    if (!isAuthenticated) iniciarLoginGoogle();
   }, [isAuthenticated]);
 
   if (isAuthenticated) return <Navigate to="/" replace />;
-  if (!googleConfigurado()) {
-    return <Mensagem texto="Login indisponível: falta VITE_GOOGLE_CLIENT_ID no .env do front." />;
-  }
+  
   return <Mensagem texto="Abrindo o login do Google..." />;
 }
 
@@ -52,6 +50,8 @@ export function RetornoDoGoogle() {
   const [erroDoBack, setErroDoBack] = useState('');
   // Em desenvolvimento o React roda os efeitos duas vezes: isto evita mandar o token duas vezes
   const jaEnviou = useRef(false);
+
+  const navigate = useNavigate()
 
   useEffect(() => {
     if (retorno.erro || jaEnviou.current) return;
