@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { ChamadoService } from '../../services/servises';
+import { chamadoService } from '../../shared/services/chamadoService';
 
 export default function ChamadosPage() {
   // Estados para os dados e carregamento
@@ -9,7 +9,7 @@ export default function ChamadosPage() {
 
   // Estados para paginação (baseado no PageRequestDTO)
   const [page, setPage] = useState(0);
-  const [size, setSize] = useState(10);
+  const [size] = useState(10);
   const [totalPaginas, setTotalPaginas] = useState(0);
   const [totalItens, setTotalItens] = useState(0);
 
@@ -17,7 +17,7 @@ export default function ChamadosPage() {
   const [filtros, setFiltros] = useState({
     termo: '',
     status: '',
-    prioridade: ''
+    prioridade: '',
   });
 
   // Função para buscar os dados na API
@@ -26,19 +26,24 @@ export default function ChamadosPage() {
     setError(null);
     try {
       const pageRequest = { page, size };
-      
-      // O service vai unir filtros + pageRequest nos query params da requisição
-      const response = await ChamadoService.buscar(filtros, pageRequest);
-      
-      // Mapeando a resposta de acordo com a estrutura PageResponseDTOChamadoDTO
-      const { itens, totalItens, totalPaginas } = response.data;
-      
+
+      // Não envia filtros vazios para a API
+      const filtrosAtivos = Object.fromEntries(
+        Object.entries(filtros).filter(([, valor]) => valor !== '')
+      );
+
+      // O api.js já devolve response.data (interceptor), então "response" é o corpo da resposta
+      const response = await chamadoService.buscar(filtrosAtivos, pageRequest);
+
+      // Estrutura PageResponseDTOChamadoDTO
+      const { itens, totalItens, totalPaginas } = response;
+
       setChamados(itens || []);
       setTotalItens(totalItens || 0);
       setTotalPaginas(totalPaginas || 0);
     } catch (err) {
-      console.error("Erro ao buscar chamados", err);
-      setError("Não foi possível carregar os chamados. Tente novamente mais tarde.");
+      console.error('Erro ao buscar chamados', err);
+      setError('Não foi possível carregar os chamados. Tente novamente mais tarde.');
     } finally {
       setLoading(false);
     }
@@ -47,12 +52,13 @@ export default function ChamadosPage() {
   // Dispara a busca sempre que a página, tamanho da página ou os filtros mudarem
   useEffect(() => {
     carregarChamados();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, size, filtros]);
 
   // Manipuladores de eventos
   const handleFiltroChange = (e) => {
     const { name, value } = e.target;
-    setFiltros(prev => ({ ...prev, [name]: value }));
+    setFiltros((prev) => ({ ...prev, [name]: value }));
     setPage(0); // Volta para a primeira página ao filtrar
   };
 
@@ -67,7 +73,7 @@ export default function ChamadosPage() {
   return (
     <div style={{ padding: '20px', fontFamily: 'Arial, sans-serif' }}>
       <h2>Lista de Chamados</h2>
-      
+
       {/* Barra de Filtros */}
       <div style={{ marginBottom: '20px', display: 'flex', gap: '10px' }}>
         <input
@@ -108,7 +114,9 @@ export default function ChamadosPage() {
           <tbody>
             {chamados.length === 0 ? (
               <tr>
-                <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>Nenhum chamado encontrado.</td>
+                <td colSpan="6" style={{ textAlign: 'center', padding: '20px' }}>
+                  Nenhum chamado encontrado.
+                </td>
               </tr>
             ) : (
               chamados.map((chamado) => (
@@ -132,19 +140,13 @@ export default function ChamadosPage() {
       <div style={{ marginTop: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span>Total de itens: {totalItens}</span>
         <div>
-          <button 
-            onClick={handlePrevPage} 
-            disabled={page === 0 || loading}
-            style={btnStyle}
-          >
+          <button onClick={handlePrevPage} disabled={page === 0 || loading} style={btnStyle}>
             Anterior
           </button>
-          <span style={{ margin: '0 15px' }}>Página {page + 1} de {totalPaginas || 1}</span>
-          <button 
-            onClick={handleNextPage} 
-            disabled={page >= totalPaginas - 1 || loading}
-            style={btnStyle}
-          >
+          <span style={{ margin: '0 15px' }}>
+            Página {page + 1} de {totalPaginas || 1}
+          </span>
+          <button onClick={handleNextPage} disabled={page >= totalPaginas - 1 || loading} style={btnStyle}>
             Próxima
           </button>
         </div>

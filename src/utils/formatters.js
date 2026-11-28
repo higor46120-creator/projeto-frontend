@@ -1,97 +1,83 @@
-// src/utils/formatters.js
+// Formatadores usados pelas páginas de chamados
 
-/**
- * Retorna data e hora no padrão Brasileiro (Ex: 10/10/2026 22:39)
- */
-export const formatarDataHora = (dataIso) => {
-  if (!dataIso) return '--/--/---- --:--';
-  try {
-    const data = new Date(dataIso);
-    return data.toLocaleString('pt-BR', {
-      day: '2-digit', 
-      month: '2-digit', 
-      year: 'numeric',
-      hour: '2-digit', 
-      minute: '2-digit'
-    });
-  } catch (error) {
-    return dataIso; // Fallback para não quebrar a tela se a string for inválida
+// Número -> 0007. Código longo (UUID) -> 6 primeiros caracteres em maiúsculas (ex.: 6548D3)
+export function formatarId(id) {
+  if (id === null || id === undefined) return '-';
+  const texto = String(id);
+  if (/^\d+$/.test(texto)) return texto.padStart(4, '0');
+  return texto.replace(/-/g, '').slice(0, 6).toUpperCase();
+}
+
+export function formatarDataHora(data) {
+  if (!data) return '-';
+  const d = new Date(data);
+  if (Number.isNaN(d.getTime())) return '-';
+  return d.toLocaleString('pt-BR', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+// Aceita "Alta", "ALTA", "Crítica", "CRITICA"... (ignora acento e maiúscula)
+function normalizar(valor) {
+  return String(valor ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
+export function getPriorityColor(prioridade) {
+  switch (normalizar(prioridade)) {
+    case 'critica':
+      return 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300';
+    case 'alta':
+      return 'bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300';
+    case 'media':
+      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300';
+    case 'baixa':
+      return 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300';
+    default:
+      return 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
   }
+}
+
+// Texto amigável para o status que vem da API (ex.: EM_ATENDIMENTO -> "Em Atendimento")
+const STATUS_LABEL = {
+  AGUARDANDO_APROVACAO: 'Aguardando Aprovação',
+  APROVADO: 'Aprovado',
+  REPROVADO: 'Reprovado',
+  EM_ATENDIMENTO: 'Em Atendimento',
+  RESOLVIDO: 'Resolvido',
+  CANCELADO: 'Cancelado',
 };
 
-/**
- * Retorna APENAS a data no padrão Brasileiro (Ex: 10/10/2026)
- */
-export const formatarDataCurta = (dataIso) => {
-  if (!dataIso) return '--/--/----';
-  try {
-    const data = new Date(dataIso);
-    return data.toLocaleDateString('pt-BR', {
-      day: '2-digit', 
-      month: '2-digit', 
-      year: 'numeric'
-    });
-  } catch (error) {
-    return dataIso;
+export function formatarStatus(status) {
+  if (!status) return '-';
+  if (STATUS_LABEL[status]) return STATUS_LABEL[status];
+  return String(status)
+    .toLowerCase()
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (letra) => letra.toUpperCase());
+}
+
+export function getStatusColor(status) {
+  switch (String(status ?? '').toUpperCase()) {
+    case 'AGUARDANDO_APROVACAO':
+      return 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300';
+    case 'APROVADO':
+      return 'bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300';
+    case 'REPROVADO':
+      return 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-300';
+    case 'EM_ATENDIMENTO':
+      return 'bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300';
+    case 'RESOLVIDO':
+      return 'bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300';
+    case 'CANCELADO':
+      return 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
+    default:
+      return 'bg-gray-100 text-gray-700 dark:bg-white/10 dark:text-gray-300';
   }
-};
-
-/**
- * Encurta IDs longos (UUIDs) para 6 caracteres ou mantém números padronizados com 4 dígitos.
- */
-export const formatarId = (id) => {
-  if (!id) return '----';
-  const idStr = String(id);
-  // Se for um UUID gerado pelo nosso mock, cortamos para visualização amigável
-  if (idStr.length > 10) return idStr.substring(0, 6).toUpperCase();
-  // Se for um ID numérico do banco, padronizamos com zeros à esquerda
-  return idStr.padStart(4, '0');
-};
-
-/**
- * Gera um número sequencial estável baseado na posição original do chamado na lista total.
- * Mantém a numeração fixa mesmo quando filtros de pesquisa são aplicados.
- */
-export const obterIdSequencial = (ticket, listaCompletaTickets) => {
-  if (!ticket || !listaCompletaTickets) return '#--º chamado';
-  
-  // Encontra a posição real do chamado na lista total (imutável perante filtros)
-  const index = listaCompletaTickets.findIndex(t => 
-    (t.id_chamado || t.id_local) === (ticket.id_chamado || ticket.id_local)
-  );
-  
-  if (index === -1) return '#--º chamado';
-
-  // Como chamados novos entram no topo (índice 0), invertemos a matemática 
-  // para garantir que o chamado mais antigo seja sempre o número 1.
-  const numero = listaCompletaTickets.length - index;
-  return `#${numero}º chamado`;
-};
-
-/**
- * Retorna as classes Tailwind de gradiente e sombra baseadas no status.
- */
-export const getStatusColor = (status) => {
-  const colors = {
-    Aberto: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm',
-    'Em Andamento': 'bg-gradient-to-r from-amber-400 to-yellow-500 text-white shadow-sm',
-    Aguardando: 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-sm',
-    Resolvido: 'bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-sm',
-    Fechado: 'bg-gradient-to-r from-gray-400 to-gray-500 text-white shadow-sm',
-    Pendente: 'bg-gradient-to-r from-yellow-400 to-yellow-600 text-white shadow-sm',
-  };
-  return colors[status] || 'bg-gray-500 text-white shadow-sm'; 
-};
-
-/**
- * Retorna as classes Tailwind de gradiente e sombra baseadas na prioridade.
- */
-export const getPriorityColor = (prioridade) => {
-  const colors = {
-    Baixa: 'bg-gradient-to-r from-gray-400 to-gray-500 text-white shadow-sm',
-    Média: 'bg-gradient-to-r from-sky-500 to-blue-600 text-white shadow-sm',
-    Alta: 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-sm',
-    Crítica: 'bg-gradient-to-r from-rose-500 to-red-600 text-white shadow-sm',
-  };
-  return colors[prioridade] || 'bg-gray-500 text-white shadow-sm'; 
-};
+}
