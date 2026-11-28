@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 import { defineConfig, loadEnv } from 'vite';
 import path from 'path';
 import tailwindcss from '@tailwindcss/vite';
@@ -26,3 +27,18 @@ export default defineConfig(({ mode }) => {
   },
   };
 });
+=======
+import react, { reactCompilerPreset } from '@vitejs/plugin-react'
+import babel from '@rolldown/plugin-babel'
+import { defineConfig } from 'vite'
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [
+    react(),
+    babel({ presets: [reactCompilerPreset()] }),
+    tailwindcss(),
+  ],
+})
+>>>>>>> 8c6eabd0b0db4225d7919a61893893bb2fa9d0c9
