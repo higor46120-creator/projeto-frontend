@@ -14,11 +14,8 @@ import MeusChamadosPage from './pages/chamados/MeusChamadosPage';
 import SupportPage from './pages/suporte/SupportPage';
 import ManagerPage from './pages/gestor/ManagerPage';
 import { PERFIL, rotaDoPerfil } from './utils/perfis';
-<<<<<<< HEAD
 import OAuth2Page from './OAuthRedirectPage';
 import { comBase } from './utils/basePath';
-=======
->>>>>>> 8c6eabd0b0db4225d7919a61893893bb2fa9d0c9
 
 // Leva a conta logada para a área do seu perfil (USER -> Meus Chamados, APROVADOR -> /aprovador ...)
 const IrParaMinhaArea = () => {
@@ -51,7 +48,7 @@ const Dashboard = () => {
 // F5 na mesma aba: a aba já está marcada, então vai direto para a tela de abertura.
 function temTokenSalvo() {
   try {
-    return Boolean(localStorage.getItem('@HelpTec:token'));
+    return Boolean(localStorage.getItem('token'));
   } catch {
     return false;
   }
@@ -124,6 +121,8 @@ function App() {
           <Route path="/login" element={<IrParaGoogle />} />
           <Route path={ROTA_RETORNO_GOOGLE} element={<RetornoDoGoogle />} />
           <Route path="/cadastro" element={<Navigate to="/login" replace />} />
+          {/* Volta do login Google feito pelo back (OAuth2): /oauth2/redirect?token=... */}
+          <Route path="/oauth2/redirect" element={<OAuth2Page />} />
 
           {/* Cada conta só abre a sua área; as outras voltam para a própria área */}
           <Route
