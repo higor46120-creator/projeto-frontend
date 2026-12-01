@@ -50,6 +50,7 @@ export function iniciarLoginGoogle() {
   window.location.replace(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   */
   // Login pelo back (OAuth2): o back manda para o Google e depois volta para /oauth2/redirect
+  limparSaida();
   const back = import.meta.env.VITE_API_URL || 'https://o3l1ibqnmb.execute-api.us-east-1.amazonaws.com/helptec';
   window.location.replace(`${back}/oauth2/authorization/google`);
 }
@@ -68,6 +69,35 @@ export function marcarAbaComLogin() {
     sessionStorage.setItem(MARCA_ABA_COM_LOGIN, 'sim');
   } catch {
     /* sem sessionStorage: o Google vai aparecer em todo carregamento */
+  }
+}
+
+// Marca "a pessoa clicou em Sair". Sem isso, /login abriria o Google de novo na hora
+// e o Google, que lembra a conta, devolveria o login: a pessoa nunca conseguiria sair.
+const MARCA_SAIU = '@HelpTec:saiu';
+
+export function marcarSaida() {
+  try {
+    sessionStorage.setItem(MARCA_SAIU, 'sim');
+    sessionStorage.removeItem(MARCA_ABA_COM_LOGIN);
+  } catch {
+    /* sem sessionStorage */
+  }
+}
+
+export function saiuDaConta() {
+  try {
+    return sessionStorage.getItem(MARCA_SAIU) === 'sim';
+  } catch {
+    return false;
+  }
+}
+
+export function limparSaida() {
+  try {
+    sessionStorage.removeItem(MARCA_SAIU);
+  } catch {
+    /* sem sessionStorage */
   }
 }
 
