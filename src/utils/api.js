@@ -3,7 +3,7 @@ import { comBase } from './basePath';
 
 const api = axios.create({
   // Endereço do back-end. Defina VITE_API_URL no .env (ex.: http://localhost:8080)
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:8080',
+  baseURL: import.meta.env.VITE_API_URL || 'https://o3l1ibqnmb.execute-api.us-east-1.amazonaws.com/helptec',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
