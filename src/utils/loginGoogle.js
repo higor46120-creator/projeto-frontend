@@ -50,7 +50,7 @@ export function iniciarLoginGoogle() {
   window.location.replace(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
   */
   // Login pelo back (OAuth2): o back manda para o Google e depois volta para /oauth2/redirect
-  const back = import.meta.env.VITE_API_URL || 'http://localhost:8080';
+  const back = import.meta.env.VITE_API_URL || 'https://o3l1ibqnmb.execute-api.us-east-1.amazonaws.com/helptec';
   window.location.replace(`${back}/oauth2/authorization/google`);
 }
 
