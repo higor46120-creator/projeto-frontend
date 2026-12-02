@@ -1,5 +1,5 @@
 // src/pages/gestor/ManagerPage.jsx
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useContext } from 'react';
 import {
   TrendingUp,
   Clock,
@@ -9,6 +9,9 @@ import {
   Search,
   Filter,
   Eye,
+  Package,
+  DoorOpen,
+  Upload,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -31,6 +34,11 @@ import { TopBar } from '../../components/TopBar';
 import { useTema } from '../../shared/utils/useTema';
 import { chamadoService } from '../../shared/services/chamadoService';
 import { chamadoApiParaTela } from '../../utils/chamadoMapper';
+import { AuthContext } from '../../contexts/AuthContext';
+import { PERFIL, ehAdmin } from '../../utils/perfis';
+import { EquipmentManagement } from '../suporte/components/EquipmentManagement';
+import { SalaManagement } from './components/SalaManagement';
+import { ImportarUsuariosCsv } from './components/ImportarUsuariosCsv';
 import {
   formatarDataHora,
   formatarId,
@@ -56,6 +64,9 @@ const COR_TOPBAR = {
   bg: 'from-indigo-100 to-violet-50 dark:from-indigo-900/60 dark:to-indigo-900/30',
   texto: 'text-indigo-700 dark:text-indigo-300',
 };
+
+const BOTAO_ADMIN =
+  'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold transition-colors border border-indigo-300 text-indigo-700 bg-white hover:bg-indigo-50 dark:border-indigo-500/40 dark:text-indigo-200 dark:bg-white/5 dark:hover:bg-indigo-500/15';
 
 const DIAS_SEMANA = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
 
@@ -106,6 +117,12 @@ export default function ManagerPage() {
   const alternarTema = Array.isArray(resultadoTema)
     ? resultadoTema[1]
     : (resultadoTema?.alternarTema || resultadoTema?.toggleTema || (() => {}));
+
+  // ADMIN e SUPER_ADMIN gerenciam equipamentos e salas; só SUPER_ADMIN importa usuários (CSV)
+  const { perfil } = useContext(AuthContext);
+  const podeAdministrar = ehAdmin(perfil);
+  const podeImportarCsv = perfil === PERFIL.SUPER_ADMIN;
+  const [janela, setJanela] = useState(null); // 'equipamentos' | 'salas' | 'csv' | null
 
   const [tickets, setTickets] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -190,6 +207,10 @@ export default function ManagerPage() {
 
   return (
     <div className={escuro ? 'dark' : ''}>
+      {podeAdministrar && janela === 'equipamentos' && <EquipmentManagement onClose={() => setJanela(null)} />}
+      {podeAdministrar && janela === 'salas' && <SalaManagement onClose={() => setJanela(null)} />}
+      {podeImportarCsv && janela === 'csv' && <ImportarUsuariosCsv onClose={() => setJanela(null)} />}
+
       <div className="relative min-h-screen overflow-hidden bg-linear-to-b from-gray-50 via-white to-purple-50/40 dark:bg-none dark:bg-[#0c0a12] text-gray-900 dark:text-gray-100">
         {/* Brilho de fundo (só no tema escuro) */}
         <div
@@ -210,14 +231,34 @@ export default function ManagerPage() {
             tema={tema}
             onAlternarTema={alternarTema}
             acoes={
-              <button
-                onClick={() => baixarCsv(ticketsFiltrados)}
-                disabled={ticketsFiltrados.length === 0}
-                className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-lg shadow-[0_0_20px_-4px_rgba(124,58,237,0.7)] transition-all font-semibold text-sm disabled:opacity-50"
-              >
-                <Download className="w-4 h-4" />
-                Exportar Relatório
-              </button>
+              <>
+                {podeAdministrar && (
+                  <button onClick={() => setJanela('equipamentos')} className={BOTAO_ADMIN}>
+                    <Package className="w-4 h-4" />
+                    Gerenciar Equipamentos
+                  </button>
+                )}
+                {podeAdministrar && (
+                  <button onClick={() => setJanela('salas')} className={BOTAO_ADMIN}>
+                    <DoorOpen className="w-4 h-4" />
+                    Gerenciar Salas
+                  </button>
+                )}
+                {podeImportarCsv && (
+                  <button onClick={() => setJanela('csv')} className={BOTAO_ADMIN}>
+                    <Upload className="w-4 h-4" />
+                    Importar Usuários (CSV)
+                  </button>
+                )}
+                <button
+                  onClick={() => baixarCsv(ticketsFiltrados)}
+                  disabled={ticketsFiltrados.length === 0}
+                  className="flex items-center gap-2 px-4 py-2 bg-linear-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white rounded-lg shadow-[0_0_20px_-4px_rgba(124,58,237,0.7)] transition-all font-semibold text-sm disabled:opacity-50"
+                >
+                  <Download className="w-4 h-4" />
+                  Exportar Relatório
+                </button>
+              </>
             }
           />
 

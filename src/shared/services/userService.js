@@ -30,4 +30,15 @@ export const userService = {
   async deletar(idUsuario) {
     return await api.delete(`/api/v1/usuarios/${idUsuario}`);
   },
+
+  // Importação de usuários em lote (só SUPER_ADMIN no back).
+  // Devolve { totalLinhas, criados: [...], erros: [{ linha, email, motivo }] }
+  async importarCsv(arquivo) {
+    const formData = new FormData();
+    formData.append('file', arquivo);
+    return await api.post('/api/v1/usuarios/csv', formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+      timeout: 60000,
+    });
+  },
 };
