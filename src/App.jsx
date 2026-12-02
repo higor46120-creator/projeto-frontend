@@ -5,7 +5,7 @@ import { AuthProvider, AuthContext } from './contexts/AuthContext';
 import { PrivateRoute } from './shared/components/PrivateRoute';
 
 import './App.css';
-import splashImage from './assets/print certo.jpg'; 
+import splashImage from './assets/print-certo.jpg'; 
 import { IrParaGoogle, RetornoDoGoogle } from './pages/login/LoginGoogle';
 import { ROTA_RETORNO_GOOGLE, abaJaPassouPeloGoogle, googleConfigurado, iniciarLoginGoogle } from './utils/loginGoogle';
 import ApproverPage from './pages/aprovador/ApproverPage';
