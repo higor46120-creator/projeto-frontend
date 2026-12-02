@@ -54,8 +54,11 @@ function temTokenSalvo() {
   }
 }
 
+// Voltando do Google (pelo front em /login/callback ou pelo back em /oauth2/redirect),
+// ou na tela de login: não pode mandar para o Google de novo, senão vira loop.
 function estaVoltandoDoGoogle() {
-  return window.location.pathname === comBase(ROTA_RETORNO_GOOGLE);
+  const caminho = window.location.pathname.replace(/\/+$/, '');
+  return [ROTA_RETORNO_GOOGLE, '/oauth2/redirect', '/login'].some((rota) => caminho === comBase(rota));
 }
 
 function precisaPassarPeloGoogle() {

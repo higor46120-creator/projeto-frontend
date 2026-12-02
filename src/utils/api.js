@@ -42,6 +42,19 @@ api.interceptors.request.use(
   }
 );
 
+// Guarda quando o 401 mandou para o login. Dois 401 em menos de 1 minuto = loop.
+const CHAVE_ULTIMO_401 = '@HelpTec:ultimo-401';
+function redirecionouHaPouco() {
+  try {
+    const agora = Date.now();
+    const ultimo = Number(sessionStorage.getItem(CHAVE_ULTIMO_401) || 0);
+    sessionStorage.setItem(CHAVE_ULTIMO_401, String(agora));
+    return agora - ultimo < 60000;
+  } catch {
+    return false;
+  }
+}
+
 // ==========================================
 // 3. Interceptador de Resposta (Response)
 // ==========================================
@@ -59,8 +72,14 @@ api.interceptors.response.use(
             console.error('[API] Login recusado pelo back (401).', response.data);
             break;
           }
-          console.warn('[API] Sessão expirada. Redirecionando...');
           localStorage.removeItem('token');
+          // Se o back recusou de novo logo depois de um login, entrar outra vez não resolve
+          // (ex.: conta desativada). Não redireciona, para não ficar em loop com o Google.
+          if (redirecionouHaPouco()) {
+            console.error('[API] O back recusou o login de novo (401). Redirecionamento parado para evitar loop.');
+            break;
+          }
+          console.warn('[API] Sessão expirada. Redirecionando...');
           if (window.location.pathname !== comBase('/login')) {
             window.location.href = comBase('/login');
           }

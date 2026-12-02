@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useEffect, useRef, useState } from 'react';
 import { userService } from '../shared/services/userService';
 import { notificacaoService } from '../shared/services/notificacaoService';
+import { marcarSaida } from '../utils/loginGoogle';
 
 export const AuthContext = createContext();
 
@@ -67,6 +68,7 @@ export const AuthProvider = ({ children }) => {
     notificacaoService.remover(localStorage.getItem('token'));
     notificacoesRegistradasPara.current = null;
     localStorage.removeItem('token');
+    marcarSaida(); // /login mostra o botão em vez de abrir o Google sozinho
     setToken(null);
     setUsuario(null);
     setCarregandoUsuario(false);

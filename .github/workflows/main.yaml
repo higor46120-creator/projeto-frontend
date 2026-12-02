@@ -63,4 +63,7 @@ jobs:
 
       - name: Push da imagem Docker
         run: docker push ${{ secrets.DOCKER_USERNAME }}/helptech-frontend:v5
+<<<<<<< HEAD
+=======
 
+>>>>>>> 4429e80af3b76f7b40e13493d777b1c01307eb2e

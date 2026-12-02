@@ -9,6 +9,7 @@ import {
   lerRetornoDoGoogle,
   limparLoginGoogle,
   marcarAbaComLogin,
+  saiuDaConta,
 } from '../../utils/loginGoogle';
 
 function Mensagem({ texto, children }) {
@@ -32,15 +33,35 @@ function BotaoTentarDeNovo() {
 }
 
 // /login: não tem tela; vai direto para "Escolha uma conta" do Google
+// Exceções (para não entrar em loop com o Google):
+//  - a pessoa clicou em Sair: mostra o botão "Entrar com o Google"
+//  - o back recusou o login (?error=...): mostra o motivo e o botão
 export function IrParaGoogle() {
   const { isAuthenticated } = useContext(AuthContext);
+  const [erro] = useState(() => new URLSearchParams(window.location.search).get('error'));
+  const [saiu] = useState(saiuDaConta);
+  const abrirSozinho = !isAuthenticated && !erro && !saiu;
 
   useEffect(() => {
-    if (!isAuthenticated) iniciarLoginGoogle();
-  }, [isAuthenticated]);
+    if (abrirSozinho) iniciarLoginGoogle();
+  }, [abrirSozinho]);
 
   if (isAuthenticated) return <Navigate to="/" replace />;
-  
+
+  if (erro) {
+    return (
+      <Mensagem texto={`Não foi possível entrar: ${erro}`}>
+        <BotaoTentarDeNovo />
+      </Mensagem>
+    );
+  }
+  if (saiu) {
+    return (
+      <Mensagem texto="Você saiu do HelpTec.">
+        <BotaoTentarDeNovo />
+      </Mensagem>
+    );
+  }
   return <Mensagem texto="Abrindo o login do Google..." />;
 }
 
@@ -51,8 +72,6 @@ export function RetornoDoGoogle() {
   const [erroDoBack, setErroDoBack] = useState('');
   // Em desenvolvimento o React roda os efeitos duas vezes: isto evita mandar o token duas vezes
   const jaEnviou = useRef(false);
-
-  const navigate = useNavigate()
 
   useEffect(() => {
     if (retorno.erro || jaEnviou.current) return;
